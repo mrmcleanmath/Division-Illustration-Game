@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Division with a Circle – Jordan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --text: #222222;
+      --accent: #1976d2;
+      --accent-soft: #e3f2fd;
+      --border: #cccccc;
+      --correct: #2e7d32;
+      --incorrect: #c62828;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 960px;
+      width: 100%;
+      margin: 24px;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      padding: 20px 24px 28px;
+    }
+
+    @media (min-width: 900px) {
+      .app {
+        padding: 24px 32px 32px;
+      }
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.8rem;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      font-size: 0.95rem;
+      color: #555;
+    }
+
+    .card {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      padding: 16px 18px;
+      margin-top: 8px;
+    }
+
+    .problem-text {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .problem-expression {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .instruction-text {
+      font-size: 0.95rem;
+      color: #555;
+      margin-bottom: 12px;
+    }
+
+    .layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .visual-area {
+      flex: 1 1 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .circle-wrapper {
+      width: 260px;
+      height: 260px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+    }
+
+    svg {
+      width: 220px;
+      height: 220px;
+      display: block;
+    }
+
+    .circle-note {
+      font-size: 0.85rem;
+      color: #777;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .controls-area {
+      flex: 0 0 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .groups-section,
+    .value-section {
+      width: 100%;
+      text-align: center;
+    }
+
+    .section-label {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    .groups-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+    }
+
+    .group-select-btn {
+      cursor: pointer;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      min-width: 28px;
+    }
+
+    .group-select-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .value-input-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .value-input {
+      width: 80px;
+      text-align: center;
+      font-size: 1.2rem;
+      padding: 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .button-row {
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .action-btn {
+      cursor: pointer;
+      border-radius: 999px;
+      border: none;
+      padding: 8px 16px;
+      font-size: 0.95rem;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .action-btn.secondary {
+      background: #e0e0e0;
+      color: #333;
+      box-shadow: none;
+    }
+
+    .action-btn:active {
+      transform: translateY(1px);
+    }
+
+    .info-text {
+      font-size: 0.9rem;
+      color: #555;
+      text-align: center;
+      min-height: 28px;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      min-height: 24px;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .feedback.correct {
+      color: var(--correct);
+      font-weight: 600;
+    }
+
+    .feedback.incorrect {
+      color: var(--incorrect);
+      font-weight: 600;
+    }
+
+    .footer {
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: #777;
+      text-align: right;
+    }
+
+    @media (max-width: 640px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .controls-area {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Division with a Circle</h1>
+    <p class="subtitle">
+      Use the circle to show the division as equal parts.
+    </p>
+
+    <div class="card">
+      <div class="problem-text">Use the circle to show:</div>
+      <div id="problemExpression" class="problem-expression"></div>
+      <div id="instructionText" class="instruction-text">
+        Choose how many equal parts the circle should have, then type the number that goes in each part.
+      </div>
+
+      <div class="layout">
+        <div class="visual-area">
+          <div class="circle-wrapper">
+            <svg id="circleSvg" viewBox="0 0 200 200" aria-hidden="true">
+              <!-- base outline drawn first, segments on top -->
+              <circle cx="100" cy="100" r="90" fill="#ffffff" stroke="#cccccc" stroke-width="2"></circle>
+              <g id="segmentsLayer"></g>
+              <g id="labelsLayer"></g>
+            </svg>
+          </div>
+          <div id="circleNote" class="circle-note"></div>
+        </div>
+
+        <div class="controls-area">
+          <div class="groups-section">
+            <div class="section-label">How many equal parts should the circle have?</div>
+            <div id="groupsSelector" class="groups-selector"></div>
+          </div>
+
+          <div class="value-section">
+            <div class="section-label">What number should go in each part?</div>
+            <div class="value-input-row">
+              <input type="text" id="valueInput" class="value-input" placeholder="number" />
+              <button type="button" class="action-btn" id="checkBtn">Check</button>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button type="button" class="action-btn secondary" id="newProblemBtn">New problem</button>
+            <button type="button" class="action-btn secondary" id="resetBtn">Reset circle</button>
+          </div>
+
+          <div id="infoText" class="info-text"></div>
+          <div id="feedback" class="feedback"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Mr. McLean Math – Division with a Circle (Jordan)
+    </div>
+  </div>
+
+  <script>
+    // ---------- DOM ----------
+    const problemExpressionEl = document.getElementById("problemExpression");
+    const circleSvg = document.getElementById("circleSvg");
+    const segmentsLayer = document.getElementById("segmentsLayer");
+    const labelsLayer = document.getElementById("labelsLayer");
+    const circleNoteEl = document.getElementById("circleNote");
+    const groupsSelectorEl = document.getElementById("groupsSelector");
+    const valueInput = document.getElementById("valueInput");
+    const checkBtn = document.getElementById("checkBtn");
+    const newProblemBtn = document.getElementById("newProblemBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const infoTextEl = document.getElementById("infoText");
+    const feedbackEl = document.getElementById("feedback");
+
+    // ---------- State ----------
+    let currentProblem = {
+      dividend: 48,
+      divisor: 6,
+      quotient: 8
+    };
+
+    let selectedParts = 0;
+
+    // ---------- Helpers ----------
+    function clearElement(el) {
+      while (el.firstChild) {
+        el.removeChild(el.firstChild);
+      }
+    }
+
+    function degToRad(deg) {
+      return (deg * Math.PI) / 180;
+    }
+
+    // ---------- Circle drawing ----------
+    function drawCircleSegments(parts, highlightAll, labelValue) {
+      clearElement(segmentsLayer);
+      clearElement(labelsLayer);
+
+      const cx = 100;
+      const cy = 100;
+      const r = 90;
+
+      if (parts <= 0) {
+        circleNoteEl.textContent = "";
+        return;
+      }
+
+      const baseFill = "#ffffff";
+      const highlightFill = "#c8e6c9"; // light green
+
+      for (let i = 0; i < parts; i++) {
+        const startAngleDeg = (360 * i) / parts - 90; // start at top
+        const endAngleDeg = (360 * (i + 1)) / parts - 90;
+
+        const startAngle = degToRad(startAngleDeg);
+        const endAngle = degToRad(endAngleDeg);
+
+        const x1 = cx + r * Math.cos(startAngle);
+        const y1 = cy + r * Math.sin(startAngle);
+        const x2 = cx + r * Math.cos(endAngle);
+        const y2 = cy + r * Math.sin(endAngle);
+
+        const largeArcFlag = (endAngleDeg - startAngleDeg) > 180 ? 1 : 0;
+
+        const pathData =
+          "M " + cx + " " + cy +
+          " L " + x1 + " " + y1 +
+          " A " + r + " " + r + " 0 " + largeArcFlag + " 1 " + x2 + " " + y2 +
+          " Z";
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", pathData);
+        path.setAttribute("stroke", "#cccccc");
+        path.setAttribute("stroke-width", "1");
+        path.setAttribute("fill", highlightAll ? highlightFill : baseFill);
+        segmentsLayer.appendChild(path);
+
+        if (highlightAll && typeof labelValue === "number") {
+          const midAngleDeg = (startAngleDeg + endAngleDeg) / 2;
+          const midAngle = degToRad(midAngleDeg);
+          const labelRadius = r * 0.6;
+          const tx = cx + labelRadius * Math.cos(midAngle);
+          const ty = cy + labelRadius * Math.sin(midAngle);
+
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          text.setAttribute("x", tx);
+          text.setAttribute("y", ty);
+          text.setAttribute("text-anchor", "middle");
+          text.setAttribute("dominant-baseline", "middle");
+          text.setAttribute("font-size", "16");
+          text.setAttribute("fill", "#1b5e20");
+          text.textContent = String(labelValue);
+          labelsLayer.appendChild(text);
+        }
+      }
+
+      if (!highlightAll) {
+        circleNoteEl.textContent = parts + " equal part" + (parts === 1 ? "" : "s") + " selected.";
+      } else {
+        circleNoteEl.textContent = "";
+      }
+    }
+
+    // ---------- Problem generation ----------
+    function generateNewProblem() {
+      const divisor = Math.floor(Math.random() * 12) + 1;   // 1..12
+      const quotient = Math.floor(Math.random() * 12) + 1;  // 1..12
+      const dividend = divisor * quotient;
+
+      currentProblem.dividend = dividend;
+      currentProblem.divisor = divisor;
+      currentProblem.quotient = quotient;
+
+      selectedParts = 0;
+
+      problemExpressionEl.textContent = dividend + " ÷ " + divisor + " = ?";
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      infoTextEl.textContent = "First choose how many equal parts the circle needs.";
+      circleNoteEl.textContent = "";
+      valueInput.value = "";
+      valueInput.blur();
+
+      buildGroupsSelector();
+      drawCircleSegments(0, false, null);
+    }
+
+    // ---------- Groups selector ----------
+    function buildGroupsSelector() {
+      clearElement(groupsSelectorEl);
+      for (let n = 1; n <= 12; n++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "group-select-btn";
+        btn.textContent = n;
+        btn.dataset.value = String(n);
+
+        btn.addEventListener("click", () => {
+          selectParts(n);
+        });
+
+        groupsSelectorEl.appendChild(btn);
+      }
+    }
+
+    function selectParts(n) {
+      selectedParts = n;
+
+      const buttons = groupsSelectorEl.querySelectorAll(".group-select-btn");
+      buttons.forEach(btn => {
+        const val = parseInt(btn.dataset.value, 10);
+        if (val === n) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      drawCircleSegments(n, false, null);
+      infoTextEl.textContent =
+        "You chose " + n + " part" + (n === 1 ? "" : "s") +
+        ". Now type the number that should go in each part.";
+      valueInput.focus();
+    }
+
+    // ---------- Actions ----------
+    function resetCircle() {
+      selectedParts = 0;
+      const buttons = groupsSelectorEl.querySelectorAll(".group-select-btn");
+      buttons.forEach(btn => btn.classList.remove("active"));
+      drawCircleSegments(0, false, null);
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      infoTextEl.textContent = "First choose how many equal parts the circle needs.";
+      circleNoteEl.textContent = "";
+      valueInput.value = "";
+    }
+
+    function checkAnswer() {
+      const total = currentProblem.dividend;
+      const divisor = currentProblem.divisor;
+      const quotient = currentProblem.quotient;
+
+      const valueStr = valueInput.value.trim();
+      const perPart = parseInt(valueStr, 10);
+
+      if (selectedParts === 0) {
+        feedbackEl.className = "feedback incorrect";
+        feedbackEl.textContent = "You have not chosen any parts yet. Choose how many equal parts the circle should have.";
+        return;
+      }
+
+      if (isNaN(perPart)) {
+        feedbackEl.className = "feedback incorrect";
+        feedbackEl.textContent = "Please type a whole number for the amount in each part.";
+        return;
+      }
+
+      const correctParts = (selectedParts === divisor);
+      const correctValue = (perPart === quotient);
+
+      if (correctParts && correctValue) {
+        drawCircleSegments(selectedParts, true, perPart);
+        feedbackEl.className = "feedback correct";
+        feedbackEl.textContent =
+          "Correct! " + total + " ÷ " + divisor + " = " + quotient +
+          ". The circle shows " + divisor + " equal parts with " + quotient + " in each.";
+        infoTextEl.textContent = "Nice work! All parts are equal and filled.";
+        return;
+      }
+
+      if (!correctParts && !correctValue) {
+        feedbackEl.className = "feedback incorrect";
+        feedbackEl.textContent =
+          "Not yet. The circle has the wrong number of parts, and the number in each part is also not correct.";
+      } else if (!correctParts) {
+        feedbackEl.className = "feedback incorrect";
+        feedbackEl.textContent =
+          "The number of parts is not correct. Remember, " +
+          total + " ÷ " + divisor + " means the circle should be split into " +
+          divisor + " equal parts.";
+      } else if (!correctValue) {
+        feedbackEl.className = "feedback incorrect";
+        feedbackEl.textContent =
+          "The number in each part is not correct. If " +
+          total + " is shared equally into " + divisor +
+          " parts, how many go in each?";
+      }
+
+      drawCircleSegments(selectedParts, false, null);
+      infoTextEl.textContent =
+        "Try again. Check the number of parts and the amount in each part.";
+    }
+
+    // ---------- Events ----------
+    checkBtn.addEventListener("click", checkAnswer);
+    newProblemBtn.addEventListener("click", generateNewProblem);
+    resetBtn.addEventListener("click", resetCircle);
+
+    valueInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        checkAnswer();
+      }
+    });
+
+    // ---------- Init ----------
+    function init() {
+      generateNewProblem();
+    }
+
+    init();
+  </script>
+</body>
+</html>
